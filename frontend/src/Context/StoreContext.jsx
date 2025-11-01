@@ -3,8 +3,6 @@ import { food_list, menu_list } from "../assets/assets";
 import axios from "axios";
 
 export const StoreContext = createContext(null);
-
-// ✅ Export globally so other files can import it
 export const url = "https://well-bite.onrender.com";
 
 const StoreContextProvider = (props) => {
@@ -38,7 +36,7 @@ const StoreContextProvider = (props) => {
       try {
         if (cartItems[item] > 0) {
           let itemInfo = foodList.find((product) => product._id === item);
-          totalAmount += itemInfo.price * cartItems[item];
+          if (itemInfo) totalAmount += itemInfo.price * cartItems[item];
         }
       } catch (error) {
         console.error("Error calculating total:", error);
@@ -78,7 +76,7 @@ const StoreContextProvider = (props) => {
 
   const contextValue = {
     url,
-    foodList,
+    food_list: foodList, // ✅ fix key name to match old code
     menu_list,
     cartItems,
     addToCart,
