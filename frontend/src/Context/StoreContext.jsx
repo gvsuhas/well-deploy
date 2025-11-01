@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState } from "react";
-import { food_list, menu_list } from "../assets/assets";
+import { menu_list } from "../assets/assets";
 import axios from "axios";
 
 export const StoreContext = createContext(null);
@@ -33,13 +33,9 @@ const StoreContextProvider = (props) => {
   const getTotalCartAmount = () => {
     let totalAmount = 0;
     for (const item in cartItems) {
-      try {
-        if (cartItems[item] > 0) {
-          let itemInfo = foodList.find((product) => product._id === item);
-          if (itemInfo) totalAmount += itemInfo.price * cartItems[item];
-        }
-      } catch (error) {
-        console.error("Error calculating total:", error);
+      if (cartItems[item] > 0) {
+        const itemInfo = foodList.find((product) => product._id === item);
+        if (itemInfo) totalAmount += itemInfo.price * cartItems[item];
       }
     }
     return totalAmount;
@@ -48,7 +44,7 @@ const StoreContextProvider = (props) => {
   const fetchFoodList = async () => {
     try {
       const response = await axios.get(`${url}/api/food/list`);
-      setFoodList(response.data.data);
+      setFoodList(response.data.data || []);
     } catch (err) {
       console.error("Error fetching food list:", err);
     }
@@ -57,7 +53,7 @@ const StoreContextProvider = (props) => {
   const loadCartData = async (token) => {
     try {
       const response = await axios.post(`${url}/api/cart/get`, {}, { headers: token });
-      setCartItems(response.data.cartData);
+      setCartItems(response.data.cartData || {});
     } catch (err) {
       console.error("Error loading cart:", err);
     }
@@ -76,7 +72,7 @@ const StoreContextProvider = (props) => {
 
   const contextValue = {
     url,
-    food_list: foodList, // ✅ fix key name to match old code
+    foodList,
     menu_list,
     cartItems,
     addToCart,
@@ -90,7 +86,11 @@ const StoreContextProvider = (props) => {
     deliveryCharge,
   };
 
-  return <StoreContext.Provider value={contextValue}>{props.children}</StoreContext.Provider>;
+  return (
+    <StoreContext.Provider value={contextValue}>
+      {props.children}
+    </StoreContext.Provider>
+  );
 };
 
 export default StoreContextProvider;
