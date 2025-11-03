@@ -22,5 +22,4 @@ node_modules
 *.sw?
 
 # Ignore environment and dependency folders
-.env
-node_modules/
+
